@@ -1,1 +1,1 @@
-{"framework":null,"buildCommand":"npm run build","outputDirectory":"public","rewrites":[{"source":"/admin-orders.html","destination":"/api/cloud"},{"source":"/api/:route*","destination":"/api/cloud"}]}
+{"framework":null,"buildCommand":"npm run build","outputDirectory":"public","redirects":[{"source":"/ecard.html","destination":"/","permanent":false},{"source":"/ecard","destination":"/","permanent":false}],"rewrites":[{"source":"/admin-orders.html","destination":"/api/cloud"},{"source":"/api/:route*","destination":"/api/cloud"}]}
