@@ -16,6 +16,7 @@
 
 .why-row{opacity:0;transform:translateY(46px);transition:opacity .9s ease,transform .9s cubic-bezier(.22,.61,.36,1)}
 .why-row.is-visible{opacity:1;transform:translateY(0)}
+.why-row:nth-child(2) .why-image{object-position:center center;justify-self:center}
 .why-row:nth-child(2){transition-delay:.08s}.why-row:nth-child(3){transition-delay:.16s}
 @media (prefers-reduced-motion:reduce){.why-row,.why-row.is-visible{opacity:1;transform:none;transition:none}}
 .footer-brand>p:not(.footer-description){display:none}.footer-description{max-width:300px}.footer-qr{width:120px!important;height:120px!important;object-fit:contain!important;background:#fff;padding:5px;margin-top:8px}.policy-page{max-width:850px;padding-top:70px;padding-bottom:80px}.policy-page h1{font-size:clamp(32px,5vw,56px);margin:0 0 30px}.policy-page h2{font-size:24px;margin:36px 0 10px}.policy-page p,.policy-page li{color:var(--muted);font-size:15px}.policy-page ol{padding-left:24px}
