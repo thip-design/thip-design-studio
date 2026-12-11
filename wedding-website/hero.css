@@ -3,7 +3,7 @@
 .thip-start-copy{padding:24px}
 @media(max-width:800px){.thip-start-hero{height:clamp(440px,72svh,700px)}.thip-start-copy{padding:24px 20px}}
 .thip-start-copy .button{transform:none}
-.thip-start-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.thip-start-copy{position:absolute;inset:0 0 30%;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .thip-start-copy{text-align:center}.thip-start-copy .button{background:#fff;color:#292727;border-color:#fff}
 @media(max-width:800px){
   .section.wrap:has(>.steps)>:is(.kicker,h2){padding-inline:20px}
