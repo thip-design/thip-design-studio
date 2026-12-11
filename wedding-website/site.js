@@ -1,6 +1,24 @@
 const universalHeader=document.querySelector('.site-header');
 if(universalHeader){const path=location.pathname;const cards=[['MINIMAL & SIMPLE','#minimal-card'],['FORMAL','#classic-card'],['TYPOGRAPHY','#bold-card'],['NATURE & FLORAL','#floral-card'],['WATERCOLOR ILLUSTRATION','#painterly-card'],['CHARACTER ILLUSTRATION','#illustrative-card'],['PHOTOGRAPHY','#photo-card']];const cardLinks=cards.map(([label,hash])=>`<a href="/cards.html${hash}">${label}</a>`).join('');universalHeader.innerHTML=`<div class="nav"><a class="brand" href="/"><img src="/assets/thip-logo.png" alt="THIP Wedding Studio"></a><nav class="nav-links"><a class="${path==='/'?'active':''}" href="/">เริ่มสร้างการ์ด</a><span class="nav-dd"><a class="${path.includes('logos')?'active':''}" href="/logos.html">โลโก้งานแต่ง</a><span class="dd-panel"><a href="/logos.html#monogram">MONOGRAM LOGO STYLES</a><a href="/logos.html#fullname">FULL NAME LOGO STYLES</a></span></span><span class="nav-dd"><a class="${path.includes('cards')?'active':''}" href="/cards.html">การ์ดแต่งงาน</a><span class="dd-panel">${cardLinks}</span></span><a class="${path.includes('ecard')?'active':''}" href="/ecard.html">E-CARD WEDDING</a><span class="contact-hover"><a class="${path.includes('contact')?'active':''}" href="/contact.html">ติดต่อเรา</a><span class="contact-pop">เบอร์โทร : 083-629-1931<br>Line OA : @411niqdo<br>E-mail : thipweddingstudio@gmail.com</span></span></nav><button class="language-switch" type="button"><span class="lang-th">TH</span><i>/</i><span class="lang-en">EN</span></button></div>`}
-const header=document.querySelector('.site-header');const toggle=document.querySelector('.menu-toggle');if(toggle)toggle.addEventListener('click',()=>header.classList.toggle('open'));document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>header.classList.remove('open')));
+const header=document.querySelector('.site-header');
+const navigation=header?.querySelector('.nav-links');
+if(header&&navigation){
+  navigation.id='primary-navigation';
+  const menuButton=document.createElement('button');
+  menuButton.type='button';menuButton.className='menu-toggle';
+  menuButton.innerHTML='<span aria-hidden="true">☰</span>';
+  menuButton.setAttribute('aria-controls',navigation.id);
+  const englishMenu=localStorage.getItem('thip-language')==='en';
+  const setMenu=open=>{header.classList.toggle('open',open);menuButton.setAttribute('aria-expanded',String(open));menuButton.setAttribute('aria-label',englishMenu?(open?'Close menu':'Open menu'):(open?'ปิดเมนู':'เปิดเมนู'));menuButton.firstElementChild.textContent=open?'×':'☰'};
+  header.querySelector('.nav').appendChild(menuButton);
+  setMenu(false);
+  menuButton.addEventListener('click',()=>setMenu(!header.classList.contains('open')));
+  navigation.addEventListener('click',event=>{if(event.target.closest('a'))setMenu(false)});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&header.classList.contains('open')){setMenu(false);menuButton.focus()}});
+  document.addEventListener('pointerdown',event=>{if(!header.contains(event.target))setMenu(false)});
+  const compactNavigation=matchMedia('(max-width:1100px)');
+  compactNavigation.addEventListener('change',()=>setMenu(false));
+}
 const translations={
   'ไม่ว่าจะเป็นโลโก้หรือการ์ด เราออกแบบให้ทุกจุดทำงานร่วมกันอย่างกลมกลืน':'From logos to wedding cards, we design every element to work together beautifully.',
   'เริ่มสร้างการ์ด':'Start a Card','โลโก้งานแต่ง':'Wedding Logos','การ์ดแต่งงาน':'Wedding Cards','E-CARD WEDDING':'E-CARD WEDDING','ติดต่อเรา':'Contact',
