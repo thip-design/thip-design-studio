@@ -15,7 +15,9 @@ module.exports=async(req,res)=>{try{
   if(!fields.customer||!fields.email||!data.files?.some(f=>f.field==='front'))return json(res,400,{ok:false,error:'Customer details and artwork are required'});
   const id='TWS-'+Date.now()+'-'+crypto.randomBytes(8).toString('hex'),token=crypto.randomBytes(24).toString('hex');
   const files=data.files.filter(f=>['front','back'].includes(f.field)&&String(f.pathname).startsWith('uploads/'));
-  if(files.length>2)throw Error('Too many artwork files');
+  const double=fields.product!=='sticker'&&['พิมพ์สองหน้า','Double-sided'].includes(fields['card-sides']);
+  if(!files.some(f=>f.field==='front')||(double&&!files.some(f=>f.field==='back')))return json(res,400,{ok:false,error:double?'กรุณาแนบไฟล์ด้านหน้าและด้านหลังให้ครบทั้งสองไฟล์ / Please upload both front and back artwork.':'กรุณาแนบไฟล์งาน / Please upload your artwork.'});
+  if(files.length>2||new Set(files.map(f=>f.field)).size!==files.length)throw Error('Too many artwork files');
   const o={id,createdAt:new Date().toISOString(),status:'awaiting_payment_review',fields,files,tokenHash:crypto.createHash('sha256').update(token).digest('hex')};await save(o);return json(res,201,{ok:true,orderId:id,orderToken:token});
  }
  const match=p.match(/^\/api\/orders\/(TWS-[\w-]+)\/payment$/);
