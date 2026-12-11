@@ -260,3 +260,4 @@ if(!ecardServiceEnabled){
   document.querySelectorAll('p').forEach(paragraph=>{copyReplacements.forEach(([before,after])=>{if(paragraph.textContent.includes(before))paragraph.textContent=paragraph.textContent.replace(before,after)})});
   document.querySelectorAll('.order-grid').forEach(grid=>{grid.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,280px),1fr))'});
 }
+document.querySelector('.site-header .brand img')?.setAttribute('src','/assets/thip-logo-transparent.png');
