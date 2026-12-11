@@ -59,6 +59,12 @@ body:has(.nav-links a.active[href="/cards.html"]) .gallery .work-card .invitatio
 .invitation-preview:focus-visible{outline:2px solid var(--accent);outline-offset:8px}
 @media(prefers-reduced-motion:reduce){body:has(.nav-links a.active[href="/cards.html"]) .gallery .work-card .invitation-preview img{transition:none}}
 
+/* Trim empty logo space for a more compact desktop header. */
+@media(min-width:1101px){
+  .site-header .nav{min-height:0;padding-block:8px}
+  .site-header .brand{display:flex;align-items:center;height:96px;overflow:hidden}
+  .site-header .brand img{flex-shrink:0}
+}
 /* Shared navigation: touch-friendly menu for phones and tablets. */
 .site-header .menu-toggle{display:none}
 @media(max-width:1100px){
