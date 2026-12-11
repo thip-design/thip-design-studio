@@ -1,3 +1,7 @@
+.thip-start-hero{position:relative;width:100%;height:clamp(480px,75svh,960px);overflow:hidden}
+.thip-start-hero>img{width:100%;height:100%;object-fit:cover;object-position:center 55%}
+.thip-start-copy{padding:24px}
+@media(max-width:800px){.thip-start-hero{height:clamp(440px,72svh,700px)}.thip-start-copy{padding:24px 20px}}
 .thip-start-copy .button{transform:none}
 .thip-start-copy{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .thip-start-copy{text-align:center}.thip-start-copy .button{background:#fff;color:#292727;border-color:#fff}
