@@ -1,15 +1,26 @@
 const {put,get,list}=require('@vercel/blob');
 const {handleUpload}=require('@vercel/blob/client');
 const crypto=require('node:crypto');
-const {bangkokDay,summarize,renderSummary}=require('../scripts/admin-dashboard.cjs');
+const {bangkokDay,summarize,renderSummary,fulfillmentStatuses,renderOrderStatus}=require('../scripts/admin-dashboard.cjs');
 const json=(res,status,data)=>{res.setHeader('Cache-Control','no-store');res.status(status).json(data)};
-async function read(req){if(req.body)return typeof req.body==='string'?JSON.parse(req.body):req.body;let text='';for await(const chunk of req){text+=chunk;if(text.length>1000000)throw Error('Request too large')}return JSON.parse(text)}
+async function read(req){const parse=text=>(req.headers['content-type']||'').includes('application/x-www-form-urlencoded')?Object.fromEntries(new URLSearchParams(text)):JSON.parse(text);if(req.body)return typeof req.body==='string'?parse(req.body):req.body;let text='';for await(const chunk of req){text+=chunk;if(text.length>1000000)throw Error('Request too large')}return parse(text)}
 async function load(path){const blob=await get(path,{access:'private',useCache:false});if(!blob)throw Error('Order not found');return JSON.parse(await new Response(blob.stream).text())}
 const save=o=>put(`orders/${o.id}.json`,JSON.stringify(o),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
 function admin(req,res){const expected=process.env.ADMIN_PASSWORD;const auth=Buffer.from((req.headers.authorization||'').replace(/^Basic /,''),'base64').toString().split(':').slice(1).join(':');if(expected&&auth===expected)return true;res.setHeader('WWW-Authenticate','Basic realm="THIP orders"');res.status(401).end('Please sign in with username admin and your dashboard password.');return false}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 module.exports=async(req,res)=>{try{
  const url=new URL(req.url,'https://local'),p=url.pathname;
+ if(p==='/api/admin/order-status'){
+  if(!admin(req,res))return;
+  if(req.method!=='POST')return json(res,405,{ok:false,error:'POST required'});
+  const origin=req.headers.origin,host=req.headers['x-forwarded-host']||req.headers.host;
+  if(!origin||new URL(origin).host!==host)return json(res,403,{ok:false,error:'Invalid origin'});
+  const {orderId,fulfillmentStatus}=await read(req);
+  if(typeof orderId!=='string'||!/^TWS-[\w-]+$/.test(orderId)||typeof fulfillmentStatus!=='string'||!Object.hasOwn(fulfillmentStatuses,fulfillmentStatus))return json(res,400,{ok:false,error:'Invalid order or status'});
+  const order=await load(`orders/${orderId}.json`);
+  order.fulfillmentStatus=fulfillmentStatus;order.fulfillmentUpdatedAt=new Date().toISOString();await save(order);
+  res.setHeader('Cache-Control','no-store');res.setHeader('Location','/admin-orders.html#'+encodeURIComponent(orderId));return res.status(303).end();
+ }
  if(p==='/api/visit'&&req.method==='POST'){
   const origin=req.headers.origin,host=req.headers['x-forwarded-host']||req.headers.host;
   if(!origin||new URL(origin).host!==host)return json(res,403,{ok:false});
@@ -45,7 +56,7 @@ module.exports=async(req,res)=>{try{
   if(p==='/api/orders')return json(res,200,orders.map(({tokenHash,...o})=>o));
   const visits=[];let visitCursor;do{const page=await list({prefix:'analytics/visitors/',cursor:visitCursor});visits.push(...page.blobs);visitCursor=page.hasMore?page.cursor:undefined}while(visitCursor);
   const dashboard=renderSummary(summarize(orders,visits));
-  res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','private,no-store');return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>แดชบอร์ด — THIP Wedding Studio</title><link rel="stylesheet" href="/site.css"><main style="max-width:1000px;margin:40px auto;padding:20px">${dashboard}${orders.map(o=>`<article style="border:1px solid #ddd;padding:24px;margin:24px 0"><h2>${esc(o.id)}</h2><p>${esc(o.status)}</p>${Object.entries(o.fields).filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}<div style="display:flex;gap:20px;flex-wrap:wrap">${o.files.map(f=>{const u='/api/file?path='+encodeURIComponent(f.pathname);return `<div><p>${esc(f.field)}: ${esc(f.filename)}</p><a href="${u}" target="_blank">${/\.(png|jpe?g|webp)$/i.test(f.filename)?`<img style="max-width:250px;max-height:250px" src="${u}">`:'Download file'}</a></div>`}).join('')}</div></article>`).join('')||'<p>No orders yet.</p>'}</main>`);
+  res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','private,no-store');return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>แดชบอร์ด — THIP Wedding Studio</title><link rel="stylesheet" href="/site.css"><main style="max-width:1000px;margin:40px auto;padding:20px">${dashboard}${orders.map(o=>`<article id="${esc(o.id)}" style="scroll-margin-top:20px;border:1px solid #ddd;padding:24px;margin:24px 0"><h2>${esc(o.id)}</h2>${renderOrderStatus(o)}${Object.entries(o.fields).filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}<div style="display:flex;gap:20px;flex-wrap:wrap">${o.files.map(f=>{const u='/api/file?path='+encodeURIComponent(f.pathname);return `<div><p>${esc(f.field)}: ${esc(f.filename)}</p><a href="${u}" target="_blank">${/\.(png|jpe?g|webp)$/i.test(f.filename)?`<img style="max-width:250px;max-height:250px" src="${u}">`:'Download file'}</a></div>`}).join('')}</div></article>`).join('')||'<p>No orders yet.</p>'}</main>`);
  }
  return json(res,404,{ok:false,error:'Not found'});
 }catch(e){return json(res,400,{ok:false,error:e.message})}};

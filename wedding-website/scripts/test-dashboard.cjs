@@ -9,7 +9,7 @@ vm.runInNewContext(fs.readFileSync(require.resolve('../api/cloud.js'),'utf8'),{m
  put:async(path,value)=>storage.set(path,value),
  list:async({prefix})=>({blobs:[...storage.keys()].filter(p=>p.startsWith(prefix)).map(pathname=>({pathname})),hasMore:false}),
  get:async path=>({stream:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(storage.get(path)));c.close()}})})
-}:name==='@vercel/blob/client'?{}:name==='../scripts/admin-dashboard.cjs'?require('./admin-dashboard.cjs'):require(name),URL,Buffer,Response,process:{env:{ADMIN_PASSWORD:'test-only'}}});
+}:name==='@vercel/blob/client'?{}:name==='../scripts/admin-dashboard.cjs'?require('./admin-dashboard.cjs'):require(name),URL,URLSearchParams,Buffer,Response,process:{env:{ADMIN_PASSWORD:'test-only'}}});
 async function call(path,method='GET',body,headers={}){let status,data;const res={setHeader(){},status(n){status=n;return this},json(v){data=v},end(v){data=v}};await moduleMock.exports({url:path,method,body,headers},res);return {status,data}}
 (async()=>{
  assert.equal((await call('/admin-orders.html')).status,401);
@@ -22,5 +22,17 @@ async function call(path,method='GET',body,headers={}){let status,data;const res
  const auth={authorization:'Basic '+Buffer.from('admin:test-only').toString('base64')};
  const dashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(dashboard.data.includes('ผู้เข้าชมวันนี้'));assert.ok(dashboard.data.includes('รายการคำสั่งซื้อ'));
  assert.equal((await call('/api/orders','GET',undefined,auth)).data.length,0);
+ const order={id:'TWS-test-status',createdAt:new Date().toISOString(),status:'payment_submitted',fields:{customer:'Test'},files:[],tokenHash:'unchanged'};
+ storage.set('orders/'+order.id+'.json',JSON.stringify(order));
+ const updateHeaders={...auth,...headers,'content-type':'application/x-www-form-urlencoded'};
+ assert.equal((await call('/api/admin/order-status','POST',{orderId:order.id,fulfillmentStatus:'completed'},headers)).status,401);
+ assert.equal((await call('/api/admin/order-status','POST',{orderId:order.id,fulfillmentStatus:'completed'},{...updateHeaders,origin:'https://other.test'})).status,403);
+ assert.equal((await call('/api/admin/order-status','POST',{orderId:order.id,fulfillmentStatus:'unknown'},updateHeaders)).status,400);
+ for(const status of ['pending','in_production','completed']){
+  assert.equal((await call('/api/admin/order-status','POST','orderId='+order.id+'&fulfillmentStatus='+status,updateHeaders)).status,303);
+  const saved=JSON.parse(storage.get('orders/'+order.id+'.json'));assert.equal(saved.fulfillmentStatus,status);assert.equal(saved.status,'payment_submitted');assert.equal(saved.tokenHash,'unchanged');assert.ok(saved.fulfillmentUpdatedAt);
+ }
+ const updatedDashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(updatedDashboard.data.includes('value="completed" selected'));assert.ok(updatedDashboard.data.includes('บันทึกสถานะ'));assert.ok(updatedDashboard.data.includes('แนบสลิปแล้ว'));
+ console.log('PASS: authenticated status changes persist for all three states, reject invalid/cross-origin requests, retain payment and render selected status');
  console.log('PASS: Thai day boundary, order totals, daily deduplication, origin validation, admin authentication and dashboard rendering (mock storage only)');
 })().catch(e=>{console.error(e);process.exitCode=1});

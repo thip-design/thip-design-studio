@@ -13,4 +13,11 @@ function renderSummary(stats){
   <p>ออเดอร์รวมรายการที่ยังไม่แนบสลิป ไม่รวมงานที่ส่งผ่าน Google Forms</p>
   <details open><summary>จำนวนผู้เข้าชมรายวัน · 30 วันล่าสุด</summary><p>เริ่มเก็บหลังเปิดใช้แดชบอร์ด วันที่ก่อนหน้านั้นหรือวันที่ไม่มีข้อมูลจะแสดง 0 นับเบราว์เซอร์เดิมวันละหนึ่งครั้ง การเปลี่ยนเครื่อง เบราว์เซอร์ หรือล้างข้อมูลอาจนับเพิ่ม ไม่ระบุชื่อผู้เข้าชม</p><table class="dashboard-table"><thead><tr><th>วันที่ (ปี ค.ศ.)</th><th>ผู้เข้าชม</th></tr></thead><tbody>${stats.days.map(d=>`<tr><td>${d.date}</td><td>${number(d.visitors)}</td></tr>`).join('')}</tbody></table></details><h2 style="margin-top:40px">รายการคำสั่งซื้อ</h2>`;
 }
-module.exports={bangkokDay,summarize,renderSummary};
+const fulfillmentStatuses={pending:'รอ',in_production:'กำลังผลิต',completed:'เสร็จสิ้น'};
+function renderOrderStatus(order){
+  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const status=Object.hasOwn(fulfillmentStatuses,order.fulfillmentStatus)?order.fulfillmentStatus:'pending';
+  const payment=order.status==='payment_submitted'?'แนบสลิปแล้ว — รอตรวจสอบ':'รอแนบสลิป';
+  return `<p><strong>สถานะงาน: ${fulfillmentStatuses[status]}</strong></p><p>การชำระเงิน: ${payment}</p><form action="/api/admin/order-status" method="post" style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0"><input type="hidden" name="orderId" value="${esc(order.id)}"><label>เปลี่ยนสถานะงาน <select name="fulfillmentStatus" style="padding:10px;font:inherit">${Object.entries(fulfillmentStatuses).map(([value,label])=>`<option value="${value}"${value===status?' selected':''}>${label}</option>`).join('')}</select></label><button type="submit" style="padding:10px 18px;cursor:pointer;font:inherit">บันทึกสถานะ</button></form>${order.fulfillmentUpdatedAt?`<p>อัปเดตสถานะล่าสุด: ${esc(new Date(order.fulfillmentUpdatedAt).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}))}</p>`:''}`;
+}
+module.exports={bangkokDay,summarize,renderSummary,fulfillmentStatuses,renderOrderStatus};
