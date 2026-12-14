@@ -32,7 +32,13 @@ async function call(path,method='GET',body,headers={}){let status,data;const res
   assert.equal((await call('/api/admin/order-status','POST','orderId='+order.id+'&fulfillmentStatus='+status,updateHeaders)).status,303);
   const saved=JSON.parse(storage.get('orders/'+order.id+'.json'));assert.equal(saved.fulfillmentStatus,status);assert.equal(saved.status,'payment_submitted');assert.equal(saved.tokenHash,'unchanged');assert.ok(saved.fulfillmentUpdatedAt);
  }
- const updatedDashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(updatedDashboard.data.includes('value="completed" selected'));assert.ok(updatedDashboard.data.includes('บันทึกสถานะ'));assert.ok(updatedDashboard.data.includes('แนบสลิปแล้ว'));
+ const updatedDashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(updatedDashboard.data.includes('value="completed" checked'));assert.ok(updatedDashboard.data.includes('บันทึกสถานะ'));assert.ok(updatedDashboard.data.includes('แนบสลิปแล้ว'));
+ assert.equal(JSON.parse(storage.get('orders/'+order.id+'.json')).paymentReviewStatus,undefined,'completing work must not verify payment');
+ assert.equal((await call('/api/admin/order-status','POST',{orderId:order.id,action:'verify-payment'},updateHeaders)).status,400);
+ const withSlip=JSON.parse(storage.get('orders/'+order.id+'.json'));withSlip.files=[{field:'slip',filename:'slip.png',pathname:'uploads/slip.png'}];storage.set('orders/'+order.id+'.json',JSON.stringify(withSlip));
+ assert.equal((await call('/api/admin/order-status','POST',{orderId:order.id,action:'verify-payment'},updateHeaders)).status,303);
+ const verified=JSON.parse(storage.get('orders/'+order.id+'.json'));assert.equal(verified.paymentReviewStatus,'verified');assert.equal(verified.fulfillmentStatus,'completed');assert.ok(verified.paymentReviewedAt);
+ const paidDashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(paidDashboard.data.includes('ตรวจสอบยอดโอนแล้ว'));assert.ok(!paidDashboard.data.includes('รอร้านตรวจสอบยอดโอน'));for(const color of ['#fff3c4','#dceeff','#d9f2df'])assert.ok(paidDashboard.data.includes(color));
  console.log('PASS: authenticated status changes persist for all three states, reject invalid/cross-origin requests, retain payment and render selected status');
  console.log('PASS: Thai day boundary, order totals, daily deduplication, origin validation, admin authentication and dashboard rendering (mock storage only)');
 })().catch(e=>{console.error(e);process.exitCode=1});

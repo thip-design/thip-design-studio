@@ -15,10 +15,14 @@ module.exports=async(req,res)=>{try{
   if(req.method!=='POST')return json(res,405,{ok:false,error:'POST required'});
   const origin=req.headers.origin,host=req.headers['x-forwarded-host']||req.headers.host;
   if(!origin||new URL(origin).host!==host)return json(res,403,{ok:false,error:'Invalid origin'});
-  const {orderId,fulfillmentStatus}=await read(req);
-  if(typeof orderId!=='string'||!/^TWS-[\w-]+$/.test(orderId)||typeof fulfillmentStatus!=='string'||!Object.hasOwn(fulfillmentStatuses,fulfillmentStatus))return json(res,400,{ok:false,error:'Invalid order or status'});
+  const {orderId,fulfillmentStatus,action}=await read(req);
+  if(typeof orderId!=='string'||!/^TWS-[\w-]+$/.test(orderId)||(action!=='verify-payment'&&(typeof fulfillmentStatus!=='string'||!Object.hasOwn(fulfillmentStatuses,fulfillmentStatus))))return json(res,400,{ok:false,error:'Invalid order or status'});
   const order=await load(`orders/${orderId}.json`);
-  order.fulfillmentStatus=fulfillmentStatus;order.fulfillmentUpdatedAt=new Date().toISOString();await save(order);
+  if(action==='verify-payment'){
+   if(!order.files?.some(f=>f.field==='slip'))return json(res,400,{ok:false,error:'กรุณาแนบสลิปก่อนตรวจสอบยอดโอน'});
+   order.paymentReviewStatus='verified';order.paymentReviewedAt=new Date().toISOString();
+  }else{order.fulfillmentStatus=fulfillmentStatus;order.fulfillmentUpdatedAt=new Date().toISOString()}
+  await save(order);
   res.setHeader('Cache-Control','no-store');res.setHeader('Location','/admin-orders.html#'+encodeURIComponent(orderId));return res.status(303).end();
  }
  if(p==='/api/visit'&&req.method==='POST'){
@@ -46,7 +50,7 @@ module.exports=async(req,res)=>{try{
   const o=await load(`orders/${match[1]}.json`),hash=crypto.createHash('sha256').update(req.headers['x-order-token']||'').digest('hex');
   if(hash!==o.tokenHash)return json(res,403,{ok:false,error:'Order authorization required'});
   const data=await read(req),slip=data.files?.find(f=>f.field==='slip'&&String(f.pathname).startsWith('uploads/'));if(!slip)throw Error('Payment slip is required');
-  o.files=o.files.filter(f=>f.field!=='slip').concat(slip);o.status='payment_submitted';await save(o);return json(res,200,{ok:true});
+  o.files=o.files.filter(f=>f.field!=='slip').concat(slip);o.status='payment_submitted';delete o.paymentReviewStatus;delete o.paymentReviewedAt;await save(o);return json(res,200,{ok:true});
  }
  if(p==='/admin-orders.html'||p==='/api/admin'||p==='/api/orders'||p==='/api/file'){
   if(!admin(req,res))return;
