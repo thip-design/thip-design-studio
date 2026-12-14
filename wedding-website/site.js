@@ -49,10 +49,10 @@ if(location.pathname.endsWith('/contact.html')){const contactFormButton=document
 const ideaLinks={
   '10 ไอเดียการออกแบบการ์ด':'https://web.facebook.com/share/p/1SNY8ws3xk/',
   '10 สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน':'https://www.facebook.com/share/p/1E2We2ZbUQ/',
-  '10 ของชำร่วยยอดฮิต':'https://www.facebook.com/share/p/1FDaWejiQG/'
+  '10 ของชำร่วยยอดฮิต':'https://www.facebook.com/share/p/1WJxon6QFi/'
 };
 if(location.pathname==='/'||location.pathname.endsWith('/index.html')){const idea=document.querySelector('.idea-card');if(idea){const image=idea.querySelector('img');const title=idea.querySelector('h3');if(image){image.src='/assets/idea-new.png';image.alt='10 ไอเดียการออกแบบการ์ด'}if(title)title.textContent='10 ไอเดียการออกแบบการ์ด'}}
-document.querySelectorAll('.idea-card img').forEach(image=>{const link=ideaLinks[image.alt];if(link&&!image.alt.includes('สิ่งที่ต้องเตรียม')){image.style.cursor='pointer';image.addEventListener('click',()=>window.open(link,'_blank','noopener'))}});
+document.querySelectorAll('.idea-card img').forEach(image=>{const link=ideaLinks[image.alt];if(link&&!/สิ่งที่ต้องเตรียม|ของชำร่วย/.test(image.alt)){image.style.cursor='pointer';image.addEventListener('click',()=>window.open(link,'_blank','noopener'))}});
 if(location.pathname.endsWith('/logos.html')){const logoSets=[['#monogram',['logo-m01.png','logo-mf01.png','logo-ms01.png','logo-hw01.png','logo-v01.png','logo-vf01.png'],['M 01','MF01','MS01','HW01','V01','VF01']],['#fullname',['logo-mo01.png','logo-ms02.png','logo-ve01.png','logo-hw02.png'],['MO01','MS01','VE 01','HW01']]];logoSets.forEach(([section,images,codes])=>{document.querySelectorAll(section+' .work-card').forEach((card,index)=>{if(images[index]){const image=card.querySelector('img');if(image)image.src='/assets/'+images[index];const code=card.querySelector('small');if(code)code.textContent=codes[index];if(section==='#fullname'&&index===1)card.id='fullname-mixed';if(section==='#fullname'&&index===3)card.id='fullname-hand'}})});document.querySelectorAll('.work-card small').forEach(el=>el.remove());const side=document.querySelector('.side-nav');const fullLink=side?.querySelector('a[href="#fullname"]');const verticalLink=side?.querySelector('a[href="#vertical"]');if(side&&fullLink){if(!side.querySelector('a[href="#fullname-mixed"]')){const a=document.createElement('a');a.href='#fullname-mixed';a.textContent='MIXED STYLE';fullLink.insertAdjacentElement('afterend',a)}if(!side.querySelector('a[href="#fullname-hand"]')){const a=document.createElement('a');a.href='#fullname-hand';a.textContent='HAND-WRITING';(verticalLink||fullLink).insertAdjacentElement('afterend',a)}}}
 document.querySelectorAll('.step').forEach((step,index)=>{step.classList.add('step-icon-'+(index+1));const icon=document.createElement('span');icon.className='feature-icon';icon.textContent=['✦','♡','✓'][index];step.prepend(icon)});
 document.querySelectorAll('.order-card').forEach(card=>{const title=card.querySelector('h3')?.textContent||'';const icon=document.createElement('span');icon.className='feature-icon '+(title.includes('โลโก้')?'order-icon-logo':title.includes('การ์ดแต่งงาน')?'order-icon-card':'order-icon-ecard');icon.setAttribute('aria-hidden','true');card.prepend(icon)});
@@ -146,7 +146,7 @@ if(location.pathname==='/'||location.pathname.endsWith('/index.html')){
   const prepareCard=ideaCards[1];
   const favorCard=ideaCards[2];
   if(prepareCard){const image=prepareCard.querySelector('img');const title=prepareCard.querySelector('h3');if(image){image.src='/assets/prepare-new.png';image.alt='สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน'}if(title)title.textContent='สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน'}
-  if(favorCard){const image=favorCard.querySelector('img');if(image){image.src='/assets/favor-new.png';image.alt='10 ของชำร่วยยอดฮิต';image.style.cursor='pointer';image.onclick=()=>window.open('https://www.facebook.com/share/p/1CF9tGxwub/','_blank','noopener')}}
+  if(favorCard){const image=favorCard.querySelector('img');if(image){image.src='/assets/favor-new.png';image.alt='10 ของชำร่วยยอดฮิต'}}
 }
 if(location.pathname.endsWith('/logos.html')){
   const logoCategoryNames={
@@ -268,4 +268,12 @@ if(weddingPreparationCard){
   link.target='_blank';link.rel='noopener noreferrer';link.style.display='block';
   while(weddingPreparationCard.firstChild)link.appendChild(weddingPreparationCard.firstChild);
   weddingPreparationCard.appendChild(link);
+}
+const weddingFavorsCard=document.querySelector('.idea-card img[src="/assets/favor-new.png"]')?.closest('.idea-card');
+if(weddingFavorsCard){
+  const link=document.createElement('a');
+  link.href='https://www.facebook.com/share/p/1WJxon6QFi/';
+  link.target='_blank';link.rel='noopener noreferrer';link.style.display='block';
+  while(weddingFavorsCard.firstChild)link.appendChild(weddingFavorsCard.firstChild);
+  weddingFavorsCard.appendChild(link);
 }
