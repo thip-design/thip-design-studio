@@ -277,3 +277,21 @@ if(weddingFavorsCard){
   while(weddingFavorsCard.firstChild)link.appendChild(weddingFavorsCard.firstChild);
   weddingFavorsCard.appendChild(link);
 }
+
+// Anonymous daily visitor count; excludes admin pages and stores no names or IPs.
+if(!location.pathname.startsWith('/admin')&&!/bot|crawler|spider|HeadlessChrome/i.test(navigator.userAgent)){
+  const recordDailyVisit=async()=>{
+    try{
+      if(document.visibilityState!=='visible')return;
+      const day=new Date(Date.now()+7*60*60*1000).toISOString().slice(0,10);
+      if(localStorage.getItem('thip-visit-counted')===day)return;
+      const key='thip-visitor-'+day;
+      let visitor=localStorage.getItem(key);
+      if(!visitor){visitor=crypto.randomUUID();localStorage.setItem(key,visitor)}
+      const response=await fetch('/api/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitor}),keepalive:true});
+      if(response.ok){const result=await response.json();localStorage.setItem('thip-visit-counted',result.day);for(let i=localStorage.length-1;i>=0;i--){const stored=localStorage.key(i);if(stored?.startsWith('thip-visitor-')&&stored!==key)localStorage.removeItem(stored)}}
+    }catch{}
+  };
+  recordDailyVisit();
+  document.addEventListener('visibilitychange',recordDailyVisit);
+}

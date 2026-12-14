@@ -1,6 +1,7 @@
 const {put,get,list}=require('@vercel/blob');
 const {handleUpload}=require('@vercel/blob/client');
 const crypto=require('node:crypto');
+const {bangkokDay,summarize,renderSummary}=require('../scripts/admin-dashboard.cjs');
 const json=(res,status,data)=>{res.setHeader('Cache-Control','no-store');res.status(status).json(data)};
 async function read(req){if(req.body)return typeof req.body==='string'?JSON.parse(req.body):req.body;let text='';for await(const chunk of req){text+=chunk;if(text.length>1000000)throw Error('Request too large')}return JSON.parse(text)}
 async function load(path){const blob=await get(path,{access:'private',useCache:false});if(!blob)throw Error('Order not found');return JSON.parse(await new Response(blob.stream).text())}
@@ -9,6 +10,15 @@ function admin(req,res){const expected=process.env.ADMIN_PASSWORD;const auth=Buf
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 module.exports=async(req,res)=>{try{
  const url=new URL(req.url,'https://local'),p=url.pathname;
+ if(p==='/api/visit'&&req.method==='POST'){
+  const origin=req.headers.origin,host=req.headers['x-forwarded-host']||req.headers.host;
+  if(!origin||new URL(origin).host!==host)return json(res,403,{ok:false});
+  const {visitor}=await read(req);
+  if(typeof visitor!=='string'||!/^[a-f0-9-]{36}$/i.test(visitor))return json(res,400,{ok:false});
+  const day=bangkokDay(),key=crypto.createHash('sha256').update(day+':'+visitor).digest('hex');
+  await put(`analytics/visitors/${day}/${key}.json`,JSON.stringify({day}),{access:'private',addRandomSuffix:false,allowOverwrite:true,contentType:'application/json'});
+  return json(res,200,{ok:true,day});
+ }
  if(p==='/api/upload'&&req.method==='POST')return json(res,200,await handleUpload({request:req,body:await read(req),onBeforeGenerateToken:async pathname=>{if(!/^uploads\/[a-f0-9-]{36}\/[a-zA-Z0-9._-]+$/.test(pathname))throw Error('Invalid upload');return {allowedContentTypes:['image/jpeg','image/png','image/webp','application/pdf','application/postscript','application/illustrator','application/octet-stream'],maximumSizeInBytes:30*1024*1024,addRandomSuffix:true}},onUploadCompleted:async()=>{}}));
  if(p==='/api/orders'&&req.method==='POST'){
   const data=await read(req),fields=data.fields||{};
@@ -33,7 +43,9 @@ module.exports=async(req,res)=>{try{
   const blobs=[];let cursor;do{const page=await list({prefix:'orders/',cursor});blobs.push(...page.blobs);cursor=page.hasMore?page.cursor:undefined}while(cursor);
   const orders=await Promise.all(blobs.map(b=>load(b.pathname)));orders.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));
   if(p==='/api/orders')return json(res,200,orders.map(({tokenHash,...o})=>o));
-  res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','private,no-store');return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>THIP Orders</title><link rel="stylesheet" href="/site.css"><main style="max-width:1000px;margin:40px auto;padding:20px"><h1>คำสั่งซื้อ / Orders</h1>${orders.map(o=>`<article style="border:1px solid #ddd;padding:24px;margin:24px 0"><h2>${esc(o.id)}</h2><p>${esc(o.status)}</p>${Object.entries(o.fields).filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}<div style="display:flex;gap:20px;flex-wrap:wrap">${o.files.map(f=>{const u='/api/file?path='+encodeURIComponent(f.pathname);return `<div><p>${esc(f.field)}: ${esc(f.filename)}</p><a href="${u}" target="_blank">${/\.(png|jpe?g|webp)$/i.test(f.filename)?`<img style="max-width:250px;max-height:250px" src="${u}">`:'Download file'}</a></div>`}).join('')}</div></article>`).join('')||'<p>No orders yet.</p>'}</main>`);
+  const visits=[];let visitCursor;do{const page=await list({prefix:'analytics/visitors/',cursor:visitCursor});visits.push(...page.blobs);visitCursor=page.hasMore?page.cursor:undefined}while(visitCursor);
+  const dashboard=renderSummary(summarize(orders,visits));
+  res.setHeader('Content-Type','text/html; charset=utf-8');res.setHeader('Cache-Control','private,no-store');return res.end(`<!doctype html><meta name="viewport" content="width=device-width"><title>แดชบอร์ด — THIP Wedding Studio</title><link rel="stylesheet" href="/site.css"><main style="max-width:1000px;margin:40px auto;padding:20px">${dashboard}${orders.map(o=>`<article style="border:1px solid #ddd;padding:24px;margin:24px 0"><h2>${esc(o.id)}</h2><p>${esc(o.status)}</p>${Object.entries(o.fields).filter(([,v])=>v).map(([k,v])=>`<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('')}<div style="display:flex;gap:20px;flex-wrap:wrap">${o.files.map(f=>{const u='/api/file?path='+encodeURIComponent(f.pathname);return `<div><p>${esc(f.field)}: ${esc(f.filename)}</p><a href="${u}" target="_blank">${/\.(png|jpe?g|webp)$/i.test(f.filename)?`<img style="max-width:250px;max-height:250px" src="${u}">`:'Download file'}</a></div>`}).join('')}</div></article>`).join('')||'<p>No orders yet.</p>'}</main>`);
  }
  return json(res,404,{ok:false,error:'Not found'});
 }catch(e){return json(res,400,{ok:false,error:e.message})}};
