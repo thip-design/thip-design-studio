@@ -17,7 +17,7 @@ const fulfillmentStatuses={pending:'รอ',in_production:'กำลังผล
 function renderOrderStatus(order){
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const status=Object.hasOwn(fulfillmentStatuses,order.fulfillmentStatus)?order.fulfillmentStatus:'pending';
-  const colors={pending:'#ccc29d',in_production:'#b0becc',completed:'#aec2b2'};
+  const colors={pending:'#ffe477',in_production:'#85caff',completed:'#87dfa0'};
   const paid=order.paymentReviewStatus==='verified';
   const hasSlip=order.files?.some(f=>f.field==='slip');
   const payment=paid?'ตรวจสอบยอดโอนแล้ว':hasSlip||order.status==='payment_submitted'?'แนบสลิปแล้ว — รอร้านตรวจสอบยอดโอน':'รอแนบสลิป';

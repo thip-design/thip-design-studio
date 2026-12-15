@@ -38,7 +38,7 @@ async function call(path,method='GET',body,headers={}){let status,data;const res
  const withSlip=JSON.parse(storage.get('orders/'+order.id+'.json'));withSlip.files=[{field:'slip',filename:'slip.png',pathname:'uploads/slip.png'}];storage.set('orders/'+order.id+'.json',JSON.stringify(withSlip));
  assert.equal((await call('/api/admin/order-status','POST',{orderId:order.id,action:'verify-payment'},updateHeaders)).status,303);
  const verified=JSON.parse(storage.get('orders/'+order.id+'.json'));assert.equal(verified.paymentReviewStatus,'verified');assert.equal(verified.fulfillmentStatus,'completed');assert.ok(verified.paymentReviewedAt);
- const paidDashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(paidDashboard.data.includes('ตรวจสอบยอดโอนแล้ว'));assert.ok(!paidDashboard.data.includes('รอร้านตรวจสอบยอดโอน'));for(const color of ['#ccc29d','#b0becc','#aec2b2'])assert.ok(paidDashboard.data.includes(color));
+ const paidDashboard=await call('/admin-orders.html','GET',undefined,auth);assert.ok(paidDashboard.data.includes('ตรวจสอบยอดโอนแล้ว'));assert.ok(!paidDashboard.data.includes('รอร้านตรวจสอบยอดโอน'));for(const color of ['#ffe477','#85caff','#87dfa0'])assert.ok(paidDashboard.data.includes(color));
  console.log('PASS: authenticated status changes persist for all three states, reject invalid/cross-origin requests, retain payment and render selected status');
  console.log('PASS: Thai day boundary, order totals, daily deduplication, origin validation, admin authentication and dashboard rendering (mock storage only)');
 })().catch(e=>{console.error(e);process.exitCode=1});
