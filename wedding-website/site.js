@@ -100,7 +100,7 @@ if(location.pathname.endsWith('/cards.html')){
   if(dropdown){
     dropdown.innerHTML=cardLabels.map(([th,en,href])=>`<a href="/cards.html${href}">${th.toUpperCase()}</a>`).join('');
   }
-  document.querySelectorAll('.category:not(#die-cut-card) .gallery').forEach(gallery=>gallery.querySelectorAll('.work-card:not(:first-child)').forEach(card=>card.remove()));
+  document.querySelectorAll('.category:not(#die-cut-card):not(#invitation-suites) .gallery').forEach(gallery=>gallery.querySelectorAll('.work-card:not(:first-child)').forEach(card=>card.remove()));
   const categoryOrder=['minimal-card','classic-card','bold-card','floral-card','painterly-card','illustrative-card','photo-card'];
   const categories=categoryOrder.map(id=>document.getElementById(id)).filter(Boolean);
   const firstGallery=categories[0]?.querySelector('.gallery');

@@ -69,6 +69,8 @@ body:has(.nav-links a.active[href="/cards.html"]) .gallery .work-card .invitatio
 .side-nav a[href$="#die-cut-card"],.side-nav a[href$="#invitation-suites"],.nav-links a[href$="#die-cut-card"],.nav-links a[href$="#invitation-suites"]{font-family:'Noto Sans Thai','DM Sans',sans-serif;font-weight:400}
 .category:is(#die-cut-card,#invitation-suites){min-height:280px;padding-block:28px}
 #die-cut-card .work-card figcaption{font-weight:400;font-size:14px;letter-spacing:0}
+#invitation-suites .work-card figcaption{font-weight:400;font-size:14px;letter-spacing:0}
+body:has(.nav-links a.active[href="/cards.html"]) #invitation-suites .work-card .suite-preview{width:60%;max-width:147px;height:auto;aspect-ratio:auto;object-fit:contain;margin-inline:auto;filter:none;box-shadow:none}
 .category:is(#die-cut-card,#invitation-suites)>.collection-label{font-family:'Noto Sans Thai','DM Sans',sans-serif;font-weight:400;letter-spacing:0;font-size:14px;line-height:1.7;margin:0;width:calc((100% - 48px)/3);text-align:center}
 @media(max-width:800px){.category:is(#die-cut-card,#invitation-suites)>.collection-label{width:calc((100% - 16px)/2)}}
 /* Shared navigation: touch-friendly menu for phones and tablets. */
