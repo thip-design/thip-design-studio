@@ -100,7 +100,7 @@ if(location.pathname.endsWith('/cards.html')){
   if(dropdown){
     dropdown.innerHTML=cardLabels.map(([th,en,href])=>`<a href="/cards.html${href}">${th.toUpperCase()}</a>`).join('');
   }
-  document.querySelectorAll('.category .gallery').forEach(gallery=>gallery.querySelectorAll('.work-card:not(:first-child)').forEach(card=>card.remove()));
+  document.querySelectorAll('.category:not(#die-cut-card) .gallery').forEach(gallery=>gallery.querySelectorAll('.work-card:not(:first-child)').forEach(card=>card.remove()));
   const categoryOrder=['minimal-card','classic-card','bold-card','floral-card','painterly-card','illustrative-card','photo-card'];
   const categories=categoryOrder.map(id=>document.getElementById(id)).filter(Boolean);
   const firstGallery=categories[0]?.querySelector('.gallery');
@@ -113,7 +113,7 @@ if(location.pathname.endsWith('/cards.html')){
       else{firstGallery.appendChild(card);section.remove();}
     });
     firstGallery.querySelectorAll('.work-card figcaption').forEach((caption,index)=>{if(cardLabels[index])caption.textContent=cardLabels[index][0].toUpperCase()});
-    const invitationPairs=[['minimal-card','invitation-minimal'],['classic-card','invitation-formal-pink'],['bold-card','invitation-typography'],['floral-card','invitation-nature-floral'],['painterly-card','invitation-watercolor',true],['illustrative-card','invitation-character',true],['photo-card','invitation-photography'],['die-cut-card','invitation-formal']];
+    const invitationPairs=[['minimal-card','invitation-minimal'],['classic-card','invitation-formal-pink'],['bold-card','invitation-typography'],['floral-card','invitation-nature-floral'],['painterly-card','invitation-watercolor',true],['illustrative-card','invitation-character',true],['photo-card','invitation-photography'],['die-cut-card','invitation-formal'],['die-cut-scallop','invitation-die-cut-scallop']];
     invitationPairs.forEach(([categoryId,assetName,reverseSides=false])=>{
     const target=document.getElementById(categoryId);
     const preview=target?.matches('.work-card')?target:target?.querySelector('.work-card');
