@@ -263,6 +263,7 @@ if(!ecardServiceEnabled){
   document.querySelectorAll('.order-grid').forEach(grid=>{grid.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,280px),1fr))'});
 }
 document.querySelector('.site-header .brand img')?.setAttribute('src','/assets/thip-logo-transparent.png');
+document.querySelectorAll('.footer .footer-brand>img').forEach(logo=>logo.src='/assets/thip-logo-transparent.png');
 const weddingPreparationCard=document.querySelector('.idea-card img[src="/assets/prepare-new.png"]')?.closest('.idea-card');
 if(weddingPreparationCard){
   const link=document.createElement('a');
