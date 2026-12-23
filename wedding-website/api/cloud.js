@@ -9,7 +9,7 @@ const save=o=>put(`orders/${o.id}.json`,JSON.stringify(o),{access:'private',addR
 function admin(req,res){const expected=process.env.ADMIN_PASSWORD;const auth=Buffer.from((req.headers.authorization||'').replace(/^Basic /,''),'base64').toString().split(':').slice(1).join(':');if(expected&&auth===expected)return true;res.setHeader('WWW-Authenticate','Basic realm="THIP orders"');res.status(401).end('Please sign in with username admin and your dashboard password.');return false}
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 module.exports=async(req,res)=>{try{
- const url=new URL(req.url,'https://local'),p=url.pathname;
+ const url=new URL(req.url,'https://local'),p=url.pathname==='/admin-orders'?'/admin-orders.html':url.pathname;
  if(p==='/api/admin/order-status'){
   if(!admin(req,res))return;
   if(req.method!=='POST')return json(res,405,{ok:false,error:'POST required'});

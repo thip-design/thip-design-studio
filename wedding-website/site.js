@@ -1,5 +1,6 @@
+const sitePagePath=location.pathname==='/'?'/':location.pathname.replace(/\/$/,'').replace(/(?:\.html)?$/,'.html');
 const universalHeader=document.querySelector('.site-header');
-if(universalHeader){const path=location.pathname;const cards=[['MINIMAL & SIMPLE','#minimal-card'],['FORMAL','#classic-card'],['TYPOGRAPHY','#bold-card'],['NATURE & FLORAL','#floral-card'],['WATERCOLOR ILLUSTRATION','#painterly-card'],['CHARACTER ILLUSTRATION','#illustrative-card'],['PHOTOGRAPHY','#photo-card'],['DIE-CUT WEDDING INVITATIONS','#die-cut-card'],['WEDDING INVITATION SUITES','#invitation-suites']];const cardLinks=cards.map(([label,hash])=>`<a href="/cards.html${hash}">${label}</a>`).join('');universalHeader.innerHTML=`<div class="nav"><a class="brand" href="/"><img src="/assets/thip-logo.png" alt="THIP Wedding Studio"></a><nav class="nav-links"><a class="${path==='/'?'active':''}" href="/">เริ่มสร้างการ์ด</a><span class="nav-dd"><a class="${path.includes('logos')?'active':''}" href="/logos.html">โลโก้งานแต่ง</a><span class="dd-panel"><a href="/logos.html#monogram">MONOGRAM LOGO STYLES</a><a href="/logos.html#fullname">FULL NAME LOGO STYLES</a></span></span><span class="nav-dd"><a class="${path.includes('cards')?'active':''}" href="/cards.html">การ์ดแต่งงาน</a><span class="dd-panel">${cardLinks}</span></span><a class="${path.includes('ecard')?'active':''}" href="/ecard.html">E-CARD WEDDING</a><span class="contact-hover"><a class="${path.includes('contact')?'active':''}" href="/contact.html">ติดต่อเรา</a><span class="contact-pop">เบอร์โทร : 083-629-1931<br>Line OA : @411niqdo<br>E-mail : thipweddingstudio@gmail.com</span></span></nav><button class="language-switch" type="button"><span class="lang-th">TH</span><i>/</i><span class="lang-en">EN</span></button></div>`}
+if(universalHeader){const path=sitePagePath;const cards=[['MINIMAL & SIMPLE','#minimal-card'],['FORMAL','#classic-card'],['TYPOGRAPHY','#bold-card'],['NATURE & FLORAL','#floral-card'],['WATERCOLOR ILLUSTRATION','#painterly-card'],['CHARACTER ILLUSTRATION','#illustrative-card'],['PHOTOGRAPHY','#photo-card'],['DIE-CUT WEDDING INVITATIONS','#die-cut-card'],['WEDDING INVITATION SUITES','#invitation-suites']];const cardLinks=cards.map(([label,hash])=>`<a href="/cards.html${hash}">${label}</a>`).join('');universalHeader.innerHTML=`<div class="nav"><a class="brand" href="/"><img src="/assets/thip-logo.png" alt="THIP Wedding Studio"></a><nav class="nav-links"><a class="${path==='/'?'active':''}" href="/">เริ่มสร้างการ์ด</a><span class="nav-dd"><a class="${path.includes('logos')?'active':''}" href="/logos.html">โลโก้งานแต่ง</a><span class="dd-panel"><a href="/logos.html#monogram">MONOGRAM LOGO STYLES</a><a href="/logos.html#fullname">FULL NAME LOGO STYLES</a></span></span><span class="nav-dd"><a class="${path.includes('cards')?'active':''}" href="/cards.html">การ์ดแต่งงาน</a><span class="dd-panel">${cardLinks}</span></span><a class="${path.includes('ecard')?'active':''}" href="/ecard.html">E-CARD WEDDING</a><span class="contact-hover"><a class="${path.includes('contact')?'active':''}" href="/contact.html">ติดต่อเรา</a><span class="contact-pop">เบอร์โทร : 083-629-1931<br>Line OA : @411niqdo<br>E-mail : thipweddingstudio@gmail.com</span></span></nav><button class="language-switch" type="button"><span class="lang-th">TH</span><i>/</i><span class="lang-en">EN</span></button></div>`}
 const header=document.querySelector('.site-header');
 const navigation=header?.querySelector('.nav-links');
 if(header&&navigation){
@@ -29,7 +30,7 @@ const translations={
 };
 const originalText=new Map();document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0&&el.textContent.trim())originalText.set(el,el.textContent.trim())});
 const buttonText=new Map();document.querySelectorAll('.button').forEach(button=>{const text=[...button.childNodes].filter(node=>node.nodeType===Node.TEXT_NODE).map(node=>node.textContent).join('').trim();if(text)buttonText.set(button,text)});
-document.querySelectorAll('.language-switch').forEach((button,index)=>{if(index>0)button.remove()});const languageButton=document.querySelector('.nav .language-switch');if(location.pathname.endsWith('/contact.html')){const info=document.querySelector('.contact-info');if(info)info.innerHTML='<div><b>เบอร์โทร</b><p>083-629-1931</p></div><div><b>Line OA</b><p>@411niqdo</p></div><div><b>E-mail</b><p>thipweddingstudio@gmail.com</p></div><img class="contact-qr" src="/assets/line-qr.png" alt="LINE QR Code">'}if(location.pathname.endsWith('/logos.html')){const cta=document.querySelector('.gallery-cta h2');if(cta)cta.textContent='เริ่มออกแบบโลโก้แต่งงานของคุณ'}
+document.querySelectorAll('.language-switch').forEach((button,index)=>{if(index>0)button.remove()});const languageButton=document.querySelector('.nav .language-switch');if(sitePagePath.endsWith('/contact.html')){const info=document.querySelector('.contact-info');if(info)info.innerHTML='<div><b>เบอร์โทร</b><p>083-629-1931</p></div><div><b>Line OA</b><p>@411niqdo</p></div><div><b>E-mail</b><p>thipweddingstudio@gmail.com</p></div><img class="contact-qr" src="/assets/line-qr.png" alt="LINE QR Code">'}if(sitePagePath.endsWith('/logos.html')){const cta=document.querySelector('.gallery-cta h2');if(cta)cta.textContent='เริ่มออกแบบโลโก้แต่งงานของคุณ'}
 function setLanguage(language){document.documentElement.lang=language==='en'?'en':'th';document.body.classList.toggle('english-mode',language==='en');originalText.forEach((text,el)=>{el.textContent=language==='en'?(translations[text]||text):text});buttonText.forEach((text,button)=>{const textNode=[...button.childNodes].find(node=>node.nodeType===Node.TEXT_NODE);if(textNode)textNode.textContent=' '+(language==='en'?(translations[text]||text):text)+' '});languageButton.classList.toggle('is-en',language==='en');languageButton.classList.toggle('is-th',language!=='en');localStorage.setItem('thip-language',language)}
 languageButton.addEventListener('click',()=>{const next=(localStorage.getItem('thip-language')||'th')==='th'?'en':'th';localStorage.setItem('thip-language',next);location.reload()});setLanguage(localStorage.getItem('thip-language')||'th');
 
@@ -42,18 +43,18 @@ document.querySelectorAll('.order-card').forEach(card=>{if(card.querySelector('h
 document.querySelectorAll('.order-card').forEach(card=>{if(card.querySelector('h3')?.textContent.includes('การ์ดแต่งงาน')){const button=card.querySelector('.button');if(button){button.href=cardFormUrl;button.target='_blank';button.rel='noopener'}}});
 document.querySelectorAll('.order-card').forEach(card=>{if(card.querySelector('h3')?.textContent.includes('E-card')){const button=card.querySelector('.button');if(button){button.href=ecardFormUrl;button.target='_blank';button.rel='noopener'}}});
 const logoPageButton=document.querySelector('.gallery-cta .button');
-if(logoPageButton){const ctaUrl=location.pathname.endsWith('/cards.html')?cardFormUrl:location.pathname.endsWith('/ecard.html')?ecardFormUrl:logoFormUrl;logoPageButton.href=ctaUrl;logoPageButton.target='_blank';logoPageButton.rel='noopener'}
+if(logoPageButton){const ctaUrl=sitePagePath.endsWith('/cards.html')?cardFormUrl:sitePagePath.endsWith('/ecard.html')?ecardFormUrl:logoFormUrl;logoPageButton.href=ctaUrl;logoPageButton.target='_blank';logoPageButton.rel='noopener'}
 const generalCtaButton=document.querySelector('.cta-band .button');
 if(generalCtaButton){generalCtaButton.href=generalFormUrl;generalCtaButton.target='_blank';generalCtaButton.rel='noopener'}
-if(location.pathname.endsWith('/contact.html')){const contactFormButton=document.querySelector('.contact-page .button');if(contactFormButton){contactFormButton.href=generalFormUrl;contactFormButton.target='_blank';contactFormButton.rel='noopener'}}
+if(sitePagePath.endsWith('/contact.html')){const contactFormButton=document.querySelector('.contact-page .button');if(contactFormButton){contactFormButton.href=generalFormUrl;contactFormButton.target='_blank';contactFormButton.rel='noopener'}}
 const ideaLinks={
   '10 ไอเดียการออกแบบการ์ด':'https://web.facebook.com/share/p/1SNY8ws3xk/',
   '10 สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน':'https://www.facebook.com/share/p/1E2We2ZbUQ/',
   '10 ของชำร่วยยอดฮิต':'https://www.facebook.com/share/p/1WJxon6QFi/'
 };
-if(location.pathname==='/'||location.pathname.endsWith('/index.html')){const idea=document.querySelector('.idea-card');if(idea){const image=idea.querySelector('img');const title=idea.querySelector('h3');if(image){image.src='/assets/idea-new.png';image.alt='10 ไอเดียการออกแบบการ์ด'}if(title)title.textContent='10 ไอเดียการออกแบบการ์ด'}}
+if(sitePagePath==='/'||sitePagePath.endsWith('/index.html')){const idea=document.querySelector('.idea-card');if(idea){const image=idea.querySelector('img');const title=idea.querySelector('h3');if(image){image.src='/assets/idea-new.png';image.alt='10 ไอเดียการออกแบบการ์ด'}if(title)title.textContent='10 ไอเดียการออกแบบการ์ด'}}
 document.querySelectorAll('.idea-card img').forEach(image=>{const link=ideaLinks[image.alt];if(link&&!/สิ่งที่ต้องเตรียม|ของชำร่วย/.test(image.alt)){image.style.cursor='pointer';image.addEventListener('click',()=>window.open(link,'_blank','noopener'))}});
-if(location.pathname.endsWith('/logos.html')){const logoSets=[['#monogram',['logo-m01.png','logo-mf01.png','logo-ms01.png','logo-hw01.png','logo-v01.png','logo-vf01.png'],['M 01','MF01','MS01','HW01','V01','VF01']],['#fullname',['logo-mo01.png','logo-ms02.png','logo-ve01.png','logo-hw02.png'],['MO01','MS01','VE 01','HW01']]];logoSets.forEach(([section,images,codes])=>{document.querySelectorAll(section+' .work-card').forEach((card,index)=>{if(images[index]){const image=card.querySelector('img');if(image)image.src='/assets/'+images[index];const code=card.querySelector('small');if(code)code.textContent=codes[index];if(section==='#fullname'&&index===1)card.id='fullname-mixed';if(section==='#fullname'&&index===3)card.id='fullname-hand'}})});document.querySelectorAll('.work-card small').forEach(el=>el.remove());const side=document.querySelector('.side-nav');const fullLink=side?.querySelector('a[href="#fullname"]');const verticalLink=side?.querySelector('a[href="#vertical"]');if(side&&fullLink){if(!side.querySelector('a[href="#fullname-mixed"]')){const a=document.createElement('a');a.href='#fullname-mixed';a.textContent='MIXED STYLE';fullLink.insertAdjacentElement('afterend',a)}if(!side.querySelector('a[href="#fullname-hand"]')){const a=document.createElement('a');a.href='#fullname-hand';a.textContent='HAND-WRITING';(verticalLink||fullLink).insertAdjacentElement('afterend',a)}}}
+if(sitePagePath.endsWith('/logos.html')){const logoSets=[['#monogram',['logo-m01.png','logo-mf01.png','logo-ms01.png','logo-hw01.png','logo-v01.png','logo-vf01.png'],['M 01','MF01','MS01','HW01','V01','VF01']],['#fullname',['logo-mo01.png','logo-ms02.png','logo-ve01.png','logo-hw02.png'],['MO01','MS01','VE 01','HW01']]];logoSets.forEach(([section,images,codes])=>{document.querySelectorAll(section+' .work-card').forEach((card,index)=>{if(images[index]){const image=card.querySelector('img');if(image)image.src='/assets/'+images[index];const code=card.querySelector('small');if(code)code.textContent=codes[index];if(section==='#fullname'&&index===1)card.id='fullname-mixed';if(section==='#fullname'&&index===3)card.id='fullname-hand'}})});document.querySelectorAll('.work-card small').forEach(el=>el.remove());const side=document.querySelector('.side-nav');const fullLink=side?.querySelector('a[href="#fullname"]');const verticalLink=side?.querySelector('a[href="#vertical"]');if(side&&fullLink){if(!side.querySelector('a[href="#fullname-mixed"]')){const a=document.createElement('a');a.href='#fullname-mixed';a.textContent='MIXED STYLE';fullLink.insertAdjacentElement('afterend',a)}if(!side.querySelector('a[href="#fullname-hand"]')){const a=document.createElement('a');a.href='#fullname-hand';a.textContent='HAND-WRITING';(verticalLink||fullLink).insertAdjacentElement('afterend',a)}}}
 document.querySelectorAll('.step').forEach((step,index)=>{step.classList.add('step-icon-'+(index+1));const icon=document.createElement('span');icon.className='feature-icon';icon.textContent=['✦','♡','✓'][index];step.prepend(icon)});
 document.querySelectorAll('.order-card').forEach(card=>{const title=card.querySelector('h3')?.textContent||'';const icon=document.createElement('span');icon.className='feature-icon '+(title.includes('โลโก้')?'order-icon-logo':title.includes('การ์ดแต่งงาน')?'order-icon-card':'order-icon-ecard');icon.setAttribute('aria-hidden','true');card.prepend(icon)});
 document.querySelectorAll('a').forEach(link=>{
@@ -80,9 +81,9 @@ if(revealRows.length){
   const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');revealObserver.unobserve(entry.target)}}),{threshold:.18,rootMargin:'0px 0px -8% 0px'});
   revealRows.forEach(row=>revealObserver.observe(row));
 }
-if(location.pathname==='/'||location.pathname.endsWith('/index.html')){const cta=document.querySelector('.cta-band h2');if(cta)cta.textContent='พร้อมเริ่มต้นออกแบบความทรงจำที่ดีของคุณที่นี่'}
-if(location.pathname.includes('logos.html')){document.querySelectorAll('.gallery-cta h2').forEach(el=>{el.textContent='เริ่มออกแบบโลโก้แต่งงานของคุณ'})}
-if(location.pathname.endsWith('/cards.html')){
+if(sitePagePath==='/'||sitePagePath.endsWith('/index.html')){const cta=document.querySelector('.cta-band h2');if(cta)cta.textContent='พร้อมเริ่มต้นออกแบบความทรงจำที่ดีของคุณที่นี่'}
+if(sitePagePath.includes('logos.html')){document.querySelectorAll('.gallery-cta h2').forEach(el=>{el.textContent='เริ่มออกแบบโลโก้แต่งงานของคุณ'})}
+if(sitePagePath.endsWith('/cards.html')){
   const cardLabels=[['Minimal & Simple','Minimal & Simple','#minimal-card'],['Formal','Formal','#classic-card'],['Typography','Typography','#bold-card'],['Nature & Floral','Nature & Floral','#floral-card'],['Watercolor Illustration','Watercolor Illustration','#painterly-card'],['Character Illustration','Character Illustration','#illustrative-card'],['Photography','Photography','#photo-card'],['DIE-CUT WEDDING INVITATIONS','DIE-CUT WEDDING INVITATIONS','#die-cut-card'],['WEDDING INVITATION SUITES','WEDDING INVITATION SUITES','#invitation-suites']];
   const logoLink=document.querySelector('.nav-links>a[href="/logos.html"]');
   if(logoLink&&!logoLink.parentElement.classList.contains('nav-dd')){
@@ -142,14 +143,14 @@ document.querySelectorAll('.idea-card h3').forEach((heading) => {
   if (heading.textContent.trim() === '10 ไอเดียการออกแบบการ์ด') heading.textContent = 'ไอเดียการออกแบบการ์ด';
   if (heading.textContent.trim() === '10 สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน') heading.textContent = 'สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน';
 });
-if(location.pathname==='/'||location.pathname.endsWith('/index.html')){
+if(sitePagePath==='/'||sitePagePath.endsWith('/index.html')){
   const ideaCards=document.querySelectorAll('.idea-card');
   const prepareCard=ideaCards[1];
   const favorCard=ideaCards[2];
   if(prepareCard){const image=prepareCard.querySelector('img');const title=prepareCard.querySelector('h3');if(image){image.src='/assets/prepare-new.png';image.alt='สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน'}if(title)title.textContent='สิ่งที่ต้องเตรียมตัวก่อนแต่งงาน'}
   if(favorCard){const image=favorCard.querySelector('img');if(image){image.src='/assets/favor-new.png';image.alt='10 ของชำร่วยยอดฮิต'}}
 }
-if(location.pathname.endsWith('/logos.html')){
+if(sitePagePath.endsWith('/logos.html')){
   const logoCategoryNames={
     VINTAGE:['INTERLOCKED MONOGRAM','#vintage'],
     'VINTAGE + FRAME':['ORNATE CREST','#frame']
@@ -163,13 +164,13 @@ if(location.pathname.endsWith('/logos.html')){
   if(vintage) vintage.firstChild.textContent='INTERLOCKED MONOGRAM ';
   if(frame) frame.firstChild.textContent='ORNATE CREST ';
 }
-if(location.pathname.endsWith('/ecard.html')){
+if(sitePagePath.endsWith('/ecard.html')){
   const table=document.querySelector('.package-table');
   if(table){
     table.outerHTML=`<table class="package-table"><thead><tr><th>รายละเอียด</th><th><strong>Simple</strong><br><strong>1,990 บาท</strong></th><th><strong>Signature</strong><br><strong>2,990 บาท</strong></th><th><strong>Memory Plus · แนะนำ</strong><br><strong>5,490 บาท</strong></th></tr></thead><tbody><tr><td>การ์ดออนไลน์พร้อมลิงก์ส่งให้แขก</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>ชื่อบ่าวสาว วัน เวลา สถานที่ และกำหนดการ</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>แผนที่และนับถอยหลังวันงาน</td><td>✓</td><td>✓</td><td>✓</td></tr><tr><td>แนะนำคู่บ่าวสาว</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>ปุ่ม RSVP ตอบรับเข้าร่วมงาน</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>เพลงประกอบการ์ด</td><td>—</td><td>✓</td><td>✓</td></tr><tr><td>รูปคู่บ่าวสาว</td><td>สูงสุด 8 รูป</td><td>สูงสุด 12 รูป</td><td>สูงสุด 16 รูป</td></tr><tr><td>วิดีโอคู่บ่าวสาว</td><td>ไม่มี</td><td>1 คลิป</td><td>2 คลิป</td></tr><tr><td>จำนวนครั้งที่แก้ไขได้</td><td>1 ครั้ง</td><td>2 ครั้ง</td><td>3 ครั้ง</td></tr><tr><td>QR Code สำหรับแขกอัปโหลดรูปและวิดีโอผ่าน PixelParty</td><td>—</td><td>—</td><td>✓</td></tr><tr><td>แขกอัปโหลดรูปและวิดีโอ</td><td>—</td><td>—</td><td>ไม่จำกัด</td></tr><tr><td>สไลด์โชว์รูปจากแขกแบบสด</td><td>—</td><td>—</td><td>✓</td></tr><tr><td>กล้องใช้แล้วทิ้งดิจิทัล</td><td>—</td><td>—</td><td>✓</td></tr><tr><td>รองรับแขกใน PixelParty</td><td>—</td><td>—</td><td>สูงสุด 500 คน</td></tr><tr><td>แขกต้องติดตั้งแอปเพื่ออัปโหลดหรือไม่</td><td>—</td><td>—</td><td>ไม่ต้อง</td></tr></tbody></table><div class="package-terms"><h3>เงื่อนไขการใช้งาน</h3><ul><li>ลิงก์ E-card เปิดใช้งานได้ 6 เดือน นับตั้งแต่วันเผยแพร่การ์ด</li><li>PixelParty ใช้สำหรับ 1 งาน และเป็นไปตามระยะเวลาใช้งานของ PixelParty</li><li>การแก้ไข 1 ครั้ง หมายถึงการรวบรวมรายการแก้ไขและแจ้งพร้อมกันในหนึ่งรอบ หากเกินจากแพ็กเกจ คิดเพิ่ม <strong>100 บาทต่อรอบ</strong></li></ul></div>`;
   }
 }
-if(location.pathname.endsWith('/ecard.html')){
+if(sitePagePath.endsWith('/ecard.html')){
   const memoryHeader=document.querySelector('.package-table thead th:nth-child(4)');
   if(memoryHeader) memoryHeader.innerHTML='<div class="memory-title-row"><strong>Memory Plus</strong><span class="package-badge">RECOMMEND</span></div><strong>5,490 บาท</strong>';
   const headers=document.querySelectorAll('.package-table thead th');
@@ -190,7 +191,7 @@ document.querySelectorAll('.ecard-feature span').forEach((item)=>{
 });
 if(localStorage.getItem('thip-language')==='en'){
   document.querySelectorAll('.contact-pop').forEach((pop)=>{pop.innerHTML='Phone: 083-629-1931<br>LINE OA: @411niqdo<br>Email: thipweddingstudio@gmail.com'});
-  if(location.pathname.endsWith('/logos.html')){const logoCtaTitle=document.querySelector('.gallery-cta h2');if(logoCtaTitle)logoCtaTitle.textContent='Start Designing Your Wedding Logo'}
+  if(sitePagePath.endsWith('/logos.html')){const logoCtaTitle=document.querySelector('.gallery-cta h2');if(logoCtaTitle)logoCtaTitle.textContent='Start Designing Your Wedding Logo'}
   const lateTranslations={
     'รายละเอียด':'Details','การ์ดออนไลน์พร้อมลิงก์ส่งให้แขก':'Online card with a shareable guest link','ชื่อบ่าวสาว วัน เวลา สถานที่ และกำหนดการ':'Couple names, date, time, venue, and schedule','แผนที่และนับถอยหลังวันงาน':'Map and wedding countdown','แนะนำคู่บ่าวสาว':'Bride & Groom introduction','ปุ่ม RSVP ตอบรับเข้าร่วมงาน':'RSVP button','เพลงประกอบการ์ด':'Card background music','รูปคู่บ่าวสาว':'Couple photos','วิดีโอคู่บ่าวสาว':'Couple videos','สูงสุด 8 รูป':'Up to 8 photos','สูงสุด 12 รูป':'Up to 12 photos','สูงสุด 16 รูป':'Up to 16 photos','ไม่มี':'None','1 คลิป':'1 clip','2 คลิป':'2 clips','จำนวนครั้งที่แก้ไขได้':'Number of revisions','1 ครั้ง':'1 revision','2 ครั้ง':'2 revisions','3 ครั้ง':'3 revisions','แขกอัปโหลดรูปและวิดีโอ':'Guest photo and video uploads','ไม่จำกัด':'Unlimited','สไลด์โชว์รูปจากแขกแบบสด':'Live guest photo slideshow','กล้องใช้แล้วทิ้งดิจิทัล':'Digital disposable camera','รองรับแขกใน PixelParty':'PixelParty guest capacity','สูงสุด 500 คน':'Up to 500 guests','สมุดอวยพรออนไลน์':'Online guestbook','เงื่อนไขการใช้งาน':'Terms of use','ลิงก์ E-card เปิดใช้งานได้ 6 เดือน นับตั้งแต่วันเผยแพร่การ์ด':'The E-card link is active for 6 months from the publication date.','PixelParty ใช้สำหรับ 1 งาน และเป็นไปตามระยะเวลาใช้งานของ PixelParty':'PixelParty is for one event and follows the PixelParty service period.','การแก้ไข 1 ครั้ง หมายถึงการรวบรวมรายการแก้ไขและแจ้งพร้อมกันในหนึ่งรอบ หากเกินจากแพ็กเกจ คิดเพิ่ม':'One revision means submitting one consolidated list of changes in a single round. Additional rounds are charged','แบบในภาพ ทำเป็นสไตล์ของเรา':'Custom style inspired by the reference','RECOMMEND':'RECOMMEND'
   };
@@ -213,13 +214,13 @@ document.querySelectorAll('.order-card .feature-icon').forEach((icon,index)=>{
   icon.classList.add(index===0?'order-icon-logo':index===1?'order-icon-card':'order-icon-ecard');
 });
 
-if(location.pathname.endsWith('/print-order.html')&&localStorage.getItem('thip-language')==='en'){
+if(sitePagePath.endsWith('/print-order.html')&&localStorage.getItem('thip-language')==='en'){
   const printEnglish={'สเปก':'Specifications','จำนวน':'Quantity','4 × 6 นิ้ว':'4 × 6 inches','5 × 7 นิ้ว':'5 × 7 inches','ส่งคำสั่งซื้อ':'Submit order','ยืนยันการสั่งซื้อ':'Confirm order','ค่าจัดส่ง':'Shipping fee','ยอดรวม':'Total'};
   document.querySelectorAll('body *').forEach(el=>{if(el.children.length===0){const value=el.textContent.trim();if(printEnglish[value])el.textContent=printEnglish[value]}});
   document.querySelectorAll('select option').forEach(el=>{if(printEnglish[el.textContent.trim()])el.textContent=printEnglish[el.textContent.trim()]});
 }
 
-if(location.pathname.endsWith('/print-order.html')){
+if(sitePagePath.endsWith('/print-order.html')){
   const isEnglish=localStorage.getItem('thip-language')==='en';
   document.querySelectorAll('input[type="file"]').forEach(input=>{
     const label=document.createElement('label');
@@ -248,7 +249,7 @@ if(sharedNav&&!sharedNav.querySelector('a[href="/print-order.html"]')){
 // Temporary service pause. Original E-card pages and assets are retained.
 const ecardServiceEnabled=false;
 if(!ecardServiceEnabled){
-  if(/^\/ecard(?:\.html)?\/?$/.test(location.pathname))location.replace('/');
+  if(/^\/ecard(?:\.html)?\/?$/.test(sitePagePath))location.replace('/');
   document.querySelectorAll('a[href]').forEach(link=>{if(/^\/?ecard(?:\.html)?(?:[?#]|$)/i.test(link.getAttribute('href')))link.remove()});
   document.querySelectorAll('.order-card').forEach(card=>{if(/e-?cards?/i.test(card.querySelector('h3')?.textContent||''))card.remove()});
   document.querySelectorAll('select option').forEach(option=>{if(/e-?cards?/i.test(option.textContent))option.remove()});
@@ -280,7 +281,7 @@ if(weddingFavorsCard){
 }
 
 // Anonymous daily visitor count; excludes admin pages and stores no names or IPs.
-if(!location.pathname.startsWith('/admin')&&!/bot|crawler|spider|HeadlessChrome/i.test(navigator.userAgent)){
+if(!sitePagePath.startsWith('/admin')&&!/bot|crawler|spider|HeadlessChrome/i.test(navigator.userAgent)){
   const recordDailyVisit=async()=>{
     try{
       if(document.visibilityState!=='visible')return;
